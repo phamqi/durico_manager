@@ -24,7 +24,7 @@ export const useColumnStore = create((set, get) => ({
 export const useTransactionTypeStore = create((set) => ({
   selectedType: 0,
   setSelectedType: (type) => set({ selectedType: type }),
-})); // store/useColumnSumStore.js
+}));
 
 export const useColumnSumStore = create((set, get) => ({
   sumsByCol: {},

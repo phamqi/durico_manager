@@ -139,8 +139,8 @@ export default function CustomKeypadAdvanced({
   const btnScaleY = useRef(new Animated.Value(1)).current;
   const btnOpacity = useRef(new Animated.Value(1)).current;
 
-  const keypadTranslateY = useRef(new Animated.Value(360)).current;
-  const keypadOpacity = useRef(new Animated.Value(0)).current;
+  const keypadTranslateY = useRef(new Animated.Value(0)).current;
+  const keypadOpacity = useRef(new Animated.Value(1)).current;
 
   const transactionTypes = [
     { label: "Thu nhập", value: 0 },
@@ -169,32 +169,13 @@ export default function CustomKeypadAdvanced({
       }),
     ]).start(({ finished }) => {
       if (finished) {
-        setIsKeyboardVisible?.(false);
-        onHideKeyboard?.();
+        setIsKeyboardVisible(false);
+        onHideKeyboard();
+        keypadTranslateY.setValue(0);
+        keypadOpacity.setValue(1);
       }
     });
   };
-
-  useEffect(() => {
-    if (isKeyboardVisible) {
-      keypadTranslateY.setValue(hiddenTranslateY);
-      keypadOpacity.setValue(0);
-      requestAnimationFrame(() => {
-        Animated.parallel([
-          Animated.timing(keypadTranslateY, {
-            toValue: 0,
-            duration: 300,
-            useNativeDriver: true,
-          }),
-          Animated.timing(keypadOpacity, {
-            toValue: 1,
-            duration: 220,
-            useNativeDriver: true,
-          }),
-        ]).start();
-      });
-    }
-  }, [isKeyboardVisible, keypadTranslateY, keypadOpacity, hiddenTranslateY]);
 
   const handleOpenTypeModal = () => {
     if (typeBtnRef.current) {

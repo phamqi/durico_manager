@@ -1,4 +1,9 @@
-import { useColumnStore, useColumnSumStore } from "@/context";
+import {
+  formatShortAmount,
+  numberToWords,
+  useColumnStore,
+  useColumnSumStore,
+} from "@/context";
 import { usePathname } from "expo-router";
 import {
   ChevronsLeftRight,
@@ -75,10 +80,189 @@ const evaluateThousandIfNeeded = (rawValue) => {
   if (!Number.isFinite(decimalValue)) return null;
   return Math.round(decimalValue * 1000);
 };
+const SumResultSection = memo(function SumResultSection({ isCompact }) {
+  const sumsByCol = useColumnSumStore((state) => state.sumsByCol);
+  const grandTotal = useMemo(
+    () =>
+      Object.values(sumsByCol).reduce(
+        (acc, val) => acc + (Number(val) || 0),
+        0,
+      ),
+    [sumsByCol],
+  );
 
+  console.log("SUM result rerender");
+  return (
+    <>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          backgroundColor: "#DFE3E6",
+          borderRadius: 10,
+          alignItems: "center",
+          paddingHorizontal: 5,
+          marginBottom: 4,
+          height: 28,
+        }}
+      >
+        {!isCompact && (
+          <Text style={{ textAlign: "center" }}>Tổng khối lượng: </Text>
+        )}
+        <TextInput
+          style={{
+            flex: 1,
+            height: 25,
+            borderWidth: 2,
+            borderColor: "transparent",
+            borderRadius: 10,
+            paddingBottom: 0,
+            paddingTop: 0,
+            fontSize: 16,
+            backgroundColor: "#DFE3E6",
+            color: "#333333",
+            fontWeight: "500",
+          }}
+          value={String(grandTotal)}
+          showSoftInputOnFocus={false}
+          contextMenuHidden={true}
+          selectTextOnFocus={false}
+          caretHidden={true}
+          textAlign={!isCompact ? "right" : "left"}
+          editable={false}
+        />
+      </View>
+    </>
+  );
+});
+const NetWeightResultSection = memo(function SumResultSection({
+  isCompact,
+  parsedTare,
+}) {
+  const sumsByCol = useColumnSumStore((state) => state.sumsByCol);
+  const grandTotal = useMemo(
+    () =>
+      Object.values(sumsByCol).reduce(
+        (acc, val) => acc + (Number(val) || 0),
+        0,
+      ),
+    [sumsByCol],
+  );
+  const netWeight = useMemo(() => {
+    const tong = Number(grandTotal) || 0;
+    return Math.max(0, tong - parsedTare);
+  }, [grandTotal, parsedTare]);
+  console.log("Net result rerender");
+  return (
+    <>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          backgroundColor: "#DFE3E6",
+          borderRadius: 10,
+          alignItems: "center",
+          paddingHorizontal: 5,
+          marginBottom: 4,
+          height: 28,
+        }}
+      >
+        {!isCompact && <Text>Khối lượng tịnh:</Text>}
+        <TextInput
+          style={{
+            height: 25,
+            borderWidth: 2,
+            borderColor: "transparent",
+            borderRadius: 10,
+            paddingBottom: 0,
+            paddingTop: 0,
+            fontSize: 16,
+            backgroundColor: "#DFE3E6",
+            color: "#333333",
+            fontWeight: "500",
+          }}
+          value={String(netWeight)}
+          showSoftInputOnFocus={false}
+          contextMenuHidden={true}
+          selectTextOnFocus={false}
+          caretHidden={true}
+          textAlign={!isCompact ? "right" : "left"}
+          editable={false}
+        />
+      </View>
+    </>
+  );
+});
+const FinalResultSection = memo(function SumResultSection({
+  parsedTare,
+  parsedPrice,
+  isCompact,
+}) {
+  const sumsByCol = useColumnSumStore((state) => state.sumsByCol);
+  const grandTotal = useMemo(
+    () =>
+      Object.values(sumsByCol).reduce(
+        (acc, val) => acc + (Number(val) || 0),
+        0,
+      ),
+    [sumsByCol],
+  );
+  const netWeight = useMemo(() => {
+    const tong = Number(grandTotal) || 0;
+    return Math.max(0, tong - parsedTare);
+  }, [grandTotal, parsedTare]);
+  const finalResult = useMemo(() => {
+    const num = parsedPrice > 0 && netWeight * parsedPrice;
+    if (isCompact) {
+      return formatShortAmount(num);
+    } else {
+      return numberToWords(num);
+    }
+  }, [netWeight, parsedPrice]);
+
+  const formattedFinalResult = useMemo(() => {
+    const num = Number(parsedPrice > 0 && netWeight * parsedPrice) || 0;
+    return num.toLocaleString("vi-VN");
+  }, [finalResult]);
+  return (
+    <>
+      <Text
+        style={{
+          fontSize: 14,
+          fontWeight: "bold",
+          color: "#333",
+          marginBottom: 8,
+          textAlign: "center",
+        }}
+      >
+        {formattedFinalResult}
+      </Text>
+      <View
+        style={{
+          marginTop: 4,
+          padding: 3,
+          // backgroundColor: "#e6f4ea",
+          borderRadius: 6,
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 12,
+            fontWeight: "bold",
+            color: "#137333",
+          }}
+        >
+          {finalResult}
+        </Text>
+      </View>
+    </>
+  );
+});
 const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
   const colIdx = "sum";
-  const sumsByCol = useColumnSumStore((state) => state.sumsByCol);
   const formSum = useColumnSumStore((state) => state.formSum);
   const setFormSumField = useColumnSumStore((state) => state.setFormSumField);
   const resetFormSum = useColumnSumStore((state) => state.resetFormSum);
@@ -88,15 +272,6 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
   );
   const setActiveColumn = useColumnStore((state) => state.setActiveColumn);
   const setKeyMode = useColumnStore((state) => state.setKeyMode);
-
-  const grandTotal = useMemo(
-    () =>
-      Object.values(sumsByCol).reduce(
-        (acc, val) => acc + (Number(val) || 0),
-        0,
-      ),
-    [sumsByCol],
-  );
 
   const [activeInputIdx, setActiveInputIdx] = useState(0);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
@@ -332,15 +507,6 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
     const num = Number(raw);
     return Number.isNaN(num) ? 0 : num;
   }, [formSum.price]);
-
-  const netWeight = useMemo(() => {
-    const tong = Number(grandTotal) || 0;
-    return Math.max(0, tong - parsedTare);
-  }, [grandTotal, parsedTare]);
-
-  const finalResult = useMemo(() => {
-    return parsedPrice > 0 ? netWeight * parsedPrice : netWeight;
-  }, [netWeight, parsedPrice]);
 
   const renderEditableRow = (row, rowIdx) => {
     const displayValue = formSum[row.key] ?? "";
@@ -663,116 +829,17 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
         >
           Tong
         </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            backgroundColor: "#DFE3E6",
-            borderRadius: 10,
-            alignItems: "center",
-            paddingHorizontal: 5,
-            marginBottom: 4,
-            height: 28,
-          }}
-        >
-          {!isCompact && (
-            <Text style={{ textAlign: "center" }}>Tổng khối lượng: </Text>
-          )}
-          <TextInput
-            style={{
-              flex: 1,
-              height: 25,
-              borderWidth: 2,
-              borderColor: "transparent",
-              borderRadius: 10,
-              paddingBottom: 0,
-              paddingTop: 0,
-              fontSize: 16,
-              backgroundColor: "#DFE3E6",
-              color: "#333333",
-              fontWeight: "500",
-            }}
-            value={String(grandTotal)}
-            showSoftInputOnFocus={false}
-            contextMenuHidden={true}
-            selectTextOnFocus={false}
-            caretHidden={true}
-            textAlign={!isCompact ? "right" : "left"}
-            editable={false}
-          />
-        </View>
+        <SumResultSection isCompact={isCompact} />
 
         {renderEditableRow(EDITABLE_ROWS[0], 0)}
 
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            backgroundColor: "#DFE3E6",
-            borderRadius: 10,
-            alignItems: "center",
-            paddingHorizontal: 5,
-            marginBottom: 4,
-            height: 28,
-          }}
-        >
-          {!isCompact && <Text>Khối lượng tịnh:</Text>}
-          <TextInput
-            style={{
-              height: 25,
-              borderWidth: 2,
-              borderColor: "transparent",
-              borderRadius: 10,
-              paddingBottom: 0,
-              paddingTop: 0,
-              fontSize: 16,
-              backgroundColor: "#DFE3E6",
-              color: "#333333",
-              fontWeight: "500",
-            }}
-            value={String(netWeight)}
-            showSoftInputOnFocus={false}
-            contextMenuHidden={true}
-            selectTextOnFocus={false}
-            caretHidden={true}
-            textAlign={!isCompact ? "right" : "left"}
-            editable={false}
-          />
-        </View>
+        <NetWeightResultSection isCompact={isCompact} parsedTare={parsedTare} />
         {renderEditableRow(EDITABLE_ROWS[1], 1)}
-        <Text
-          style={{
-            fontSize: 14,
-            fontWeight: "bold",
-            color: "#333",
-            marginBottom: 8,
-            textAlign: "center",
-          }}
-        >
-          {finalResult}
-        </Text>
-
-        <View
-          style={{
-            marginTop: 4,
-            padding: 6,
-            backgroundColor: "#e6f4ea",
-            borderRadius: 6,
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 16,
-              fontWeight: "bold",
-              color: "#137333",
-            }}
-          >
-            {finalResult}
-          </Text>
-        </View>
+        <FinalResultSection
+          isCompact={isCompact}
+          parsedTare={parsedTare}
+          parsedPrice={parsedPrice}
+        />
       </View>
 
       {isKeyboardVisible && isActiveColumn && (

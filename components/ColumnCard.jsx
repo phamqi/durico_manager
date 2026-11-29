@@ -287,7 +287,7 @@ const ColumnCard = ({
       transform: [{ scale: interpolate(openProgress.value, [0, 1], [0.4, 1]) }],
     };
   });
-  console.log("ColumnCard rerender", colIdx);
+  console.log("ColumnCard rerender", colIdx, isActiveColumn);
 
   return (
     <Animated.View
