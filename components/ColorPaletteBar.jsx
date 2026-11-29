@@ -1,13 +1,16 @@
 import { DEFAULT_WORKER_COLOR } from "@/constants";
+import { Blur, Canvas, Circle } from "@shopify/react-native-skia";
 import { Plus } from "lucide-react-native";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import Animated, {
   FadeIn,
+  interpolate,
   interpolateColor,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
@@ -22,8 +25,19 @@ export default function ColorPaletteBar({ addColorModal }) {
   const scaleXAnim = useSharedValue(0);
   const opacityAnim = useSharedValue(0);
   const progressAnim = useSharedValue(0);
+  const blurAnim = useSharedValue(0);
+
+  const canvasSize = 44;
+  const center = canvasSize / 2;
+  const activeColor = currentWorker?.color || DEFAULT_WORKER_COLOR;
 
   const togglePalette = () => {
+    // Nháy blur khi toggle; đổi thành withTiming(..., 5) nếu muốn giữ blur suốt lúc mở
+    blurAnim.value = withSequence(
+      withTiming(5, { duration: 150 }),
+      withTiming(0, { duration: 220 }),
+    );
+
     if (isOpen) {
       opacityAnim.value = withTiming(0, { duration: 200 });
       progressAnim.value = withTiming(0, { duration: 300 });
@@ -46,19 +60,17 @@ export default function ColorPaletteBar({ addColorModal }) {
       progressAnim.value = withTiming(1, { duration: 450 });
     }
   };
+
   const mainButtonAnimatedStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
       progressAnim.value,
       [0, 1],
       ["transparent", "#e4dada"],
     ),
-    borderTopRightRadius: interpolateColor(progressAnim.value, [0, 1], [20, 0]),
-    borderBottomRightRadius: interpolateColor(
-      progressAnim.value,
-      [0, 1],
-      [20, 0],
-    ),
+    borderTopRightRadius: interpolate(progressAnim.value, [0, 1], [20, 0]),
+    borderBottomRightRadius: interpolate(progressAnim.value, [0, 1], [20, 0]),
   }));
+
   const paletteAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ scaleX: scaleXAnim.value }],
     opacity: opacityAnim.value,
@@ -89,20 +101,37 @@ export default function ColorPaletteBar({ addColorModal }) {
             paddingVertical: 6,
             borderTopLeftRadius: 20,
             borderBottomLeftRadius: 20,
+            overflow: "visible",
           },
           mainButtonAnimatedStyle,
         ]}
       >
         <TouchableOpacity
           onPress={togglePalette}
+          activeOpacity={0.85}
           style={{
             width: 28,
             height: 28,
             borderRadius: 14,
-            backgroundColor: currentWorker?.color || DEFAULT_WORKER_COLOR,
+            alignItems: "center",
+            justifyContent: "center",
           }}
-        />
+        >
+          <Canvas
+            pointerEvents="none"
+            style={{
+              width: canvasSize,
+              height: canvasSize,
+              position: "absolute",
+            }}
+          >
+            <Circle cx={center} cy={center} r={14} color={activeColor}>
+              <Blur blur={blurAnim} />
+            </Circle>
+          </Canvas>
+        </TouchableOpacity>
       </Animated.View>
+
       {isOpen && (
         <Animated.View
           style={[

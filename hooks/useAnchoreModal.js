@@ -33,7 +33,7 @@ export function useAnchoredModalReanimated() {
 
       translateX.value = ox - SCREEN_WIDTH / 2;
       translateY.value = oy - SCREEN_HEIGHT / 2;
-      scale.value = 0.1;
+      scale.value = 0.2;
       opacity.value = 0.7;
 
       setVisible(true);
@@ -41,24 +41,20 @@ export function useAnchoredModalReanimated() {
       translateX.value = withSpring(0, {
         damping: 40,
         stiffness: 200,
-        mass: 1.2,
       });
       translateY.value = withSpring(0, {
         damping: 40,
         stiffness: 200,
-        mass: 1,
       });
       scale.value = withSpring(1, {
         damping: 40,
         stiffness: 200,
-        mass: 1,
       });
-      opacity.value = withTiming(1, { duration: 220 });
-      backdropOpacity.value = withTiming(1, { duration: 220 });
+      opacity.value = withTiming(1, { duration: 300 });
+      backdropOpacity.value = withTiming(1, { duration: 300 });
       backdropScale.value = withSpring(1, {
         damping: 26,
         stiffness: 50,
-        mass: 1,
       });
     });
   };
@@ -87,7 +83,7 @@ export function useAnchoredModalReanimated() {
     opacity.value = withTiming(0, { duration: 200 }, () => {
       runOnJS(setVisible)(false);
     });
-    backdropOpacity.value = withTiming(0, { duration: 290 });
+    backdropOpacity.value = withTiming(0, { duration: 300 });
     backdropScale.value = withTiming(0, { duration: 300 });
   };
   const animatedStyle = useAnimatedStyle(() => ({

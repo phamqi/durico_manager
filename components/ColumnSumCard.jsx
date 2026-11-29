@@ -243,7 +243,7 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
     latestTareRef.current = "";
     latestPriceRef.current = "";
     resetFormSum();
-  }, [clearPriceTimer, clearTareTimer, resetFormSum]);
+  }, [clearPriceTimer, clearTareTimer, resetFormSum, handleResetColumn]);
 
   useEffect(() => {
     return () => {
@@ -540,7 +540,7 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "#DFE3E6",
+                backgroundColor: "#dfe3e6b1",
                 borderRadius: 14,
                 overflow: "hidden",
                 paddingHorizontal: 4,

@@ -25,8 +25,6 @@ import { Portal } from "react-native-paper";
 import {
   Easing,
   interpolate,
-  runOnJS,
-  useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withTiming,
@@ -141,6 +139,9 @@ export default function CustomKeypadAdvanced({
   const btnScaleY = useRef(new Animated.Value(1)).current;
   const btnOpacity = useRef(new Animated.Value(1)).current;
 
+  const keypadTranslateY = useRef(new Animated.Value(360)).current;
+  const keypadOpacity = useRef(new Animated.Value(0)).current;
+
   const transactionTypes = [
     { label: "Thu nhập", value: 0 },
     { label: "Cà phê", value: 1 },
@@ -153,21 +154,47 @@ export default function CustomKeypadAdvanced({
   );
   const keyMode = useColumnStore((state) => state.keyMode ?? "add");
   const insets = useSafeAreaInsets();
+  const hiddenTranslateY = 360 + insets.bottom;
 
   const currentSelectedLabel =
     transactionTypes.find((t) => t.value === selectedType)?.label ||
     "Chọn loại";
 
-  const translateY = useSharedValue(300);
-
   const handleHideKeypad = () => {
-    translateY.value = withTiming(300, { duration: 200 }, (finished) => {
+    Animated.parallel([
+      Animated.timing(keypadTranslateY, {
+        toValue: hiddenTranslateY,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start(({ finished }) => {
       if (finished) {
-        runOnJS(setIsKeyboardVisible)(false);
+        setIsKeyboardVisible?.(false);
+        onHideKeyboard?.();
       }
     });
-    onHideKeyboard();
   };
+
+  useEffect(() => {
+    if (isKeyboardVisible) {
+      keypadTranslateY.setValue(hiddenTranslateY);
+      keypadOpacity.setValue(0);
+      requestAnimationFrame(() => {
+        Animated.parallel([
+          Animated.timing(keypadTranslateY, {
+            toValue: 0,
+            duration: 300,
+            useNativeDriver: true,
+          }),
+          Animated.timing(keypadOpacity, {
+            toValue: 1,
+            duration: 220,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      });
+    }
+  }, [isKeyboardVisible, keypadTranslateY, keypadOpacity, hiddenTranslateY]);
 
   const handleOpenTypeModal = () => {
     if (typeBtnRef.current) {
@@ -204,8 +231,8 @@ export default function CustomKeypadAdvanced({
             Animated.parallel([
               Animated.spring(popupScale, {
                 toValue: 1,
-                friction: 6,
-                tension: 80,
+                friction: 8,
+                tension: 105,
                 useNativeDriver: true,
               }),
               Animated.timing(popupOpacity, {
@@ -267,16 +294,6 @@ export default function CustomKeypadAdvanced({
     }
   };
 
-  const animatedKeyboardStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  useEffect(() => {
-    if (isKeyboardVisible) {
-      translateY.value = withTiming(0, { duration: 200 });
-    }
-  }, [isKeyboardVisible]);
-
   const handleSpecialKeyPress = () => {
     if (keyMode === "add") {
       isAdColumn?.();
@@ -288,17 +305,16 @@ export default function CustomKeypadAdvanced({
   return (
     <Portal>
       <Animated.View
-        style={[
-          {
-            position: "absolute",
-            bottom: 52 + insets.bottom,
-            left: 0,
-            right: 0,
-            zIndex: 999,
-          },
-          animatedKeyboardStyle,
-        ]}
-        pointerEvents="box-none"
+        style={{
+          position: "absolute",
+          bottom: 52 + insets.bottom,
+          left: 0,
+          right: 0,
+          zIndex: 999,
+          opacity: keypadOpacity,
+          transform: [{ translateY: keypadTranslateY }],
+        }}
+        pointerEvents={isKeyboardVisible ? "box-none" : "none"}
       >
         <View
           style={{
