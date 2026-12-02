@@ -14,11 +14,10 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Keyboard,
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import Animated, {
   Easing,
@@ -223,7 +222,7 @@ const FinalResultSection = memo(function SumResultSection({
   const formattedFinalResult = useMemo(() => {
     const num = Number(parsedPrice > 0 && netWeight * parsedPrice) || 0;
     return num.toLocaleString("vi-VN");
-  }, [finalResult]);
+  }, [netWeight, parsedPrice]);
   return (
     <>
       <Text
@@ -395,9 +394,6 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
         updateActiveValue(`${currentVal}k`);
         return;
       }
-
-      if (num === "." && currentVal.includes(".")) return;
-      updateActiveValue(`${currentVal}${num}`);
     },
     [activeRow, updateActiveValue],
   );
@@ -446,11 +442,11 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
 
   const handleInputFocus = useCallback(
     (idx) => {
+      Keyboard.dismiss();
       flushPendingConversions();
       setActiveColumn(colIdx);
-      Keyboard.dismiss();
-      setActiveInputIdx(idx);
       showKeyboard();
+      setActiveInputIdx(idx);
     },
     [flushPendingConversions, setActiveColumn, showKeyboard],
   );
@@ -649,6 +645,7 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
     setIsCompact((prev) => !prev);
     setMenuOpen(false);
   };
+  const addColumn = () => {};
   console.log("ColumnCard Sum rerender");
   return (
     <Animated.View
@@ -683,13 +680,15 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
         {menuOpen && (
           <Pressable
             onPress={() => setMenuOpen(false)}
-            style={[
-              StyleSheet.absoluteFillObject,
-              {
-                backgroundColor: "rgba(255,255,255, 0.6)",
-                zIndex: 15,
-              },
-            ]}
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              right: 0,
+              left: 0,
+              backgroundColor: "rgba(0,0,0, 0.2)",
+              zIndex: 10,
+            }}
           />
         )}
         <View
@@ -852,6 +851,7 @@ const ColumnSumCard = ({ rowWidth = 0, handleResetColumn }) => {
           isReset={handleResetForm}
           isKeyboardVisible={isKeyboardVisible}
           setIsKeyboardVisible={setIsKeyboardVisible}
+          isAdColumn={addColumn}
         />
       )}
     </Animated.View>

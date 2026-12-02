@@ -15,10 +15,10 @@ import DurianTransaction from "./DurianTransaction";
 import HarvestPager from "./HarvestPager";
 
 const TABS = [
-  { key: 0, title: "Cà phê", bgColor: "#db4545" },
-  { key: 1, title: "Bán cà phê", bgColor: "#4734b5" },
-  { key: 2, title: "Sầu riêng", bgColor: "#2fba5d" },
-  { key: 3, title: "Thu", bgColor: "#2fba5d" },
+  { key: 0, title: "Thu cà phê", bgColor: "#db4545" },
+  { key: 1, title: "Bán cà phê", bgColor: "#45B7D1" },
+  { key: 2, title: "Sầu riêng", bgColor: "#FFEEAD" },
+  { key: 3, title: "Công hái", bgColor: "#2fba5d" },
 ];
 
 function IndicatorBar({ isActive }) {

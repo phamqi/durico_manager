@@ -4,7 +4,7 @@ import {
   normalizeColumnData,
   useColumnStore,
   useColumnSumStore,
-  useWorkerStore
+  useWorkerStore,
 } from "@/context";
 import { usePathname } from "expo-router";
 import { memo, useCallback, useEffect, useRef, useState } from "react";

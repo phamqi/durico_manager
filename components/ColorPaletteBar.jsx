@@ -1,7 +1,7 @@
 import { DEFAULT_WORKER_COLOR } from "@/constants";
 import { Blur, Canvas, Circle } from "@shopify/react-native-skia";
 import { Plus } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import Animated, {
   FadeIn,
@@ -15,6 +15,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useWorkerStore } from "../context";
+import ColorPaletteName from "./ColorPaletteName";
 
 export default function ColorPaletteBar({ addColorModal }) {
   const colorArray = useWorkerStore.getState().colorArray;
@@ -25,14 +26,22 @@ export default function ColorPaletteBar({ addColorModal }) {
   const scaleXAnim = useSharedValue(0);
   const opacityAnim = useSharedValue(0);
   const progressAnim = useSharedValue(0);
-  const blurAnim = useSharedValue(0);
 
+  const INITIAL_BLUR = 5;
+  const blurAnim = useSharedValue(INITIAL_BLUR);
   const canvasSize = 44;
   const center = canvasSize / 2;
   const activeColor = currentWorker?.color || DEFAULT_WORKER_COLOR;
-
+  useEffect(() => {
+    blurAnim.value = withTiming(0, { duration: 300 });
+  }, []);
+  useEffect(() => {
+    blurAnim.value = withSequence(
+      withTiming(INITIAL_BLUR, { duration: 240 }),
+      withTiming(0, { duration: 240 }),
+    );
+  }, [activeColor]);
   const togglePalette = () => {
-    // Nháy blur khi toggle; đổi thành withTiming(..., 5) nếu muốn giữ blur suốt lúc mở
     blurAnim.value = withSequence(
       withTiming(5, { duration: 150 }),
       withTiming(0, { duration: 220 }),
@@ -40,7 +49,7 @@ export default function ColorPaletteBar({ addColorModal }) {
 
     if (isOpen) {
       opacityAnim.value = withTiming(0, { duration: 200 });
-      progressAnim.value = withTiming(0, { duration: 300 });
+      progressAnim.value = withTiming(0, { duration: 250 });
       scaleXAnim.value = withTiming(
         0,
         {
@@ -88,114 +97,126 @@ export default function ColorPaletteBar({ addColorModal }) {
   return (
     <View
       style={{
+        position: "relative",
         flexDirection: "row",
+        justifyContent: "center",
         alignItems: "center",
+        backgroundColor: "#e4dada",
+        borderRadius: 20,
       }}
     >
-      <Animated.View
-        ref={addColorModal.anchorRef}
-        entering={FadeIn.duration(350)}
-        style={[
-          {
-            paddingHorizontal: 8,
-            paddingVertical: 6,
-            borderTopLeftRadius: 20,
-            borderBottomLeftRadius: 20,
-            overflow: "visible",
-          },
-          mainButtonAnimatedStyle,
-        ]}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+        }}
       >
-        <TouchableOpacity
-          onPress={togglePalette}
-          activeOpacity={0.85}
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 14,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Canvas
-            pointerEvents="none"
-            style={{
-              width: canvasSize,
-              height: canvasSize,
-              position: "absolute",
-            }}
-          >
-            <Circle cx={center} cy={center} r={14} color={activeColor}>
-              <Blur blur={blurAnim} />
-            </Circle>
-          </Canvas>
-        </TouchableOpacity>
-      </Animated.View>
-
-      {isOpen && (
         <Animated.View
+          ref={addColorModal.anchorRef}
+          entering={FadeIn.duration(350)}
           style={[
             {
-              flexDirection: "row",
-              alignItems: "center",
-              paddingRight: 8,
+              paddingHorizontal: 8,
               paddingVertical: 6,
-              borderTopRightRadius: 20,
-              borderBottomRightRadius: 20,
-              borderTopLeftRadius: 0,
-              borderBottomLeftRadius: 0,
-              gap: 8,
-              overflow: "hidden",
-              transformOrigin: "left",
+              borderTopLeftRadius: 20,
+              borderBottomLeftRadius: 20,
+              overflow: "visible",
             },
-            paletteAnimatedStyle,
+            mainButtonAnimatedStyle,
           ]}
         >
+          <TouchableOpacity
+            onPress={togglePalette}
+            activeOpacity={0.85}
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 14,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Canvas
+              pointerEvents="none"
+              style={{
+                width: canvasSize,
+                height: canvasSize,
+                position: "absolute",
+              }}
+            >
+              <Circle cx={center} cy={center} r={14} color={activeColor}>
+                <Blur blur={blurAnim} />
+              </Circle>
+            </Canvas>
+          </TouchableOpacity>
+        </Animated.View>
+
+        {isOpen && (
           <Animated.View
             style={[
-              { flexDirection: "row", alignItems: "center", gap: 8 },
-              innerButtonOpacityStyle,
+              {
+                flexDirection: "row",
+                alignItems: "center",
+                paddingRight: 8,
+                paddingVertical: 6,
+                borderTopRightRadius: 20,
+                borderBottomRightRadius: 20,
+                borderTopLeftRadius: 0,
+                borderBottomLeftRadius: 0,
+                gap: 8,
+                overflow: "hidden",
+                transformOrigin: "left",
+              },
+              paletteAnimatedStyle,
             ]}
           >
-            {colorArray.map(
-              (c, i) =>
-                c.color !== currentWorker?.color && (
-                  <TouchableOpacity
-                    key={c.id || i}
-                    onPress={() => {
-                      setCurrentWorker(c);
-                      togglePalette();
-                    }}
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 14,
-                      backgroundColor: c.color,
-                    }}
-                  />
-                ),
-            )}
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  togglePalette();
-                  addColorModal.open();
-                }}
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: "#fff",
-                }}
-              >
-                <Plus size={16} color="#333" />
-              </TouchableOpacity>
-            </View>
+            <Animated.View
+              style={[
+                { flexDirection: "row", alignItems: "center", gap: 8 },
+                innerButtonOpacityStyle,
+              ]}
+            >
+              {colorArray.map(
+                (c, i) =>
+                  c.color !== currentWorker?.color && (
+                    <TouchableOpacity
+                      key={c.id || i}
+                      onPress={() => {
+                        setCurrentWorker(c);
+                        togglePalette();
+                      }}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 14,
+                        backgroundColor: c.color,
+                      }}
+                    />
+                  ),
+              )}
+              <View>
+                <TouchableOpacity
+                  onPress={() => {
+                    togglePalette();
+                    addColorModal.open();
+                  }}
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "#fff",
+                  }}
+                >
+                  <Plus size={16} color="#333" />
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
           </Animated.View>
-        </Animated.View>
-      )}
+        )}
+      </View>
+      {!isOpen && <ColorPaletteName />}
     </View>
   );
 }

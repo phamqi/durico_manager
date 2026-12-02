@@ -20,7 +20,11 @@ export const useColumnStore = create((set, get) => ({
       activeColumnIndex: colIdx,
     });
   },
+  shouldAnimateKeypad: true,
+  setShouldAnimateKeypad: (value) =>
+    set({ shouldAnimateKeypad: Boolean(value) }),
 }));
+
 export const useTransactionTypeStore = create((set) => ({
   selectedType: 0,
   setSelectedType: (type) => set({ selectedType: type }),

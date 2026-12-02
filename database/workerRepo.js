@@ -3,64 +3,102 @@ import { getDB } from "./database";
 export const insertWorker = async (name, color, totalWeightning) => {
   try {
     const db = getDB();
-    if (!db) throw new Error("DB not ready");
+    if (!db) {
+      throw new Error("DB not ready");
+    }
+
     await db.runAsync(
       `
-      INSERT INTO worker (year, create_at, name, color, total_weightning )
-      VALUES (strftime('%Y', 'now'), CURRENT_TIMESTAMP, ?, ?, ?)
+      INSERT INTO worker (year, create_at, name, color, total_weightning)
+      VALUES (strftime('%Y', 'now'), CURRENT_TIMESTAMP, ?, ?, ?);
       `,
-      [name, color, totalWeightning],
+      [name, color || null, Number(totalWeightning) || 0],
     );
+
+    return true;
   } catch (error) {
-    console.log("workerRepo/insertWorker", error);
+    console.log("workerRepo/insertWorker:", {
+      name,
+      color,
+      totalWeightning,
+      error,
+    });
+    throw error;
   }
 };
 
 export const getWorkersByYear = async () => {
   try {
     const db = getDB();
-    if (!db) return [];
+    if (!db) {
+      return [];
+    }
+
     const rows = await db.getAllAsync(
       `
-      SELECT * 
-      FROM worker 
-      WHERE year = strftime('%Y', 'now') 
-      OR year = '1975';
+      SELECT *
+      FROM worker
+      WHERE year = strftime('%Y', 'now')
+         OR year = '1975';
       `,
     );
-    return rows;
+
+    return rows || [];
   } catch (error) {
-    console.log("workerRepo/getWorkerByYear", error);
+    console.log("workerRepo/getWorkersByYear:", error);
+    return [];
   }
 };
+
 export const updateWorkerName = async (id, name) => {
   try {
+    if (id === undefined || id === null) {
+      console.log("workerRepo/updateWorkerName: invalid id", id);
+      return false;
+    }
+
     const db = getDB();
-    if (!db) return false;
+    if (!db) {
+      return false;
+    }
 
     await db.runAsync(
       `
       UPDATE worker
       SET name = ?
-      WHERE id = ?
+      WHERE id = ?;
       `,
       [name, id],
     );
+
     return true;
   } catch (error) {
-    console.log("workerRepo/updateWorkerName", error);
+    console.log("workerRepo/updateWorkerName:", { id, name, error });
+    return false;
   }
 };
+
 export const deleteWorker = async (id) => {
   try {
+    if (id === undefined || id === null) {
+      console.log("workerRepo/deleteWorker: invalid id", id);
+      return false;
+    }
+
     const db = getDB();
-    if (!db) return;
-    const res = await db.runAsync(`DELETE FROM worker WHERE id = ?`, [id]);
+    if (!db) {
+      return false;
+    }
+
+    const res = await db.runAsync(`DELETE FROM worker WHERE id = ?;`, [id]);
     console.log("rowsDeleted:", res.changes);
+    return true;
   } catch (error) {
-    console.log("workerRepo/deleteWorker", error);
+    console.log("workerRepo/deleteWorker:", { id, error });
+    return false;
   }
 };
+
 function formatLocalDateTime(date) {
   const pad = (n) => String(n).padStart(2, "0");
   return (
@@ -68,10 +106,19 @@ function formatLocalDateTime(date) {
     `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
   );
 }
+
 export const getTotalWeight = async (id, year) => {
   try {
+    if (id === undefined || id === null) {
+      console.log("workerRepo/getTotalWeight: invalid id", id);
+      return 0;
+    }
+
     const db = getDB();
-    if (!db) return 0;
+    if (!db) {
+      return 0;
+    }
+
     const numericYear = Number(year) || new Date().getFullYear();
     const startStr = formatLocalDateTime(new Date(numericYear, 0, 1, 0, 0, 0));
     const endStr = formatLocalDateTime(
@@ -89,10 +136,11 @@ export const getTotalWeight = async (id, year) => {
       `,
       [id, startStr, endStr],
     );
+
     console.log("getTotal stateContext", id, row, startStr, endStr);
     return Number(row?.total_weight) || 0;
   } catch (error) {
-    console.log("workerRepo/getTotalWeight", error);
+    console.log("workerRepo/getTotalWeight:", { id, year, error });
     return 0;
   }
 };

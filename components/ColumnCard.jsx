@@ -12,7 +12,6 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   Keyboard,
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -54,7 +53,9 @@ const ColumnCard = ({
   const resetColumnSum = useColumnSumStore((state) => state.resetColumnSum);
   const setActiveColumn = useColumnStore((state) => state.setActiveColumn);
   const setKeyMode = useColumnStore((state) => state.setKeyMode);
-
+  const setShouldAnimateKeypad = useColumnStore(
+    (state) => state.setShouldAnimateKeypad,
+  );
   const createEmptyInputs = (count = 5) =>
     Array.from({ length: count }, () => ({
       weight: "",
@@ -80,10 +81,6 @@ const ColumnCard = ({
     setIsKeyboardVisible(true);
     translateY.value = withTiming(0, { duration: 200 });
   }, [translateY]);
-
-  const animatedKeyboardStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const focusInput = useCallback(
     (inputIdx) => {
@@ -212,6 +209,7 @@ const ColumnCard = ({
   const handleCloseCurrentColumn = () => {
     setMenuOpen(false);
     setIsKeyboardVisible(false);
+    setShouldAnimateKeypad(true);
     resetColumnSum(colId);
     onRemoveColumn(colId);
   };
@@ -220,6 +218,7 @@ const ColumnCard = ({
   useEffect(() => {
     setIsKeyboardVisible(false);
     setMenuOpen(false);
+    setShouldAnimateKeypad(true);
   }, [pathname]);
 
   useEffect(() => {
@@ -233,7 +232,7 @@ const ColumnCard = ({
 
   useEffect(() => {
     openProgress.value = withTiming(menuOpen ? 1 : 0, {
-      duration: 240,
+      duration: 300,
       easing: Easing.bezier(0.22, 1, 0.36, 1),
     });
   }, [menuOpen, openProgress]);
@@ -321,13 +320,15 @@ const ColumnCard = ({
           {menuOpen && (
             <Pressable
               onPress={() => setMenuOpen(false)}
-              style={[
-                StyleSheet.absoluteFillObject,
-                {
-                  backgroundColor: "rgba(255,255,255, 0.6)",
-                  zIndex: 15,
-                },
-              ]}
+              style={{
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                right: 0,
+                left: 0,
+                backgroundColor: "rgba(0,0,0, 0.2)",
+                zIndex: 10,
+              }}
             />
           )}
           <View

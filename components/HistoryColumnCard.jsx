@@ -1,7 +1,6 @@
 import { memo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useWorkerBySession } from "../context";
-
 const HistoryColumnCard = memo(({ colGroup }) => {
   return (
     <View style={{ width: "48%", marginBottom: 10 }}>
@@ -103,36 +102,20 @@ const HistoryColumnCard = memo(({ colGroup }) => {
   );
 });
 
-/**
- * Danh sách lịch sử của 1 worker, tách riêng từng giao dịch (ngày + giờ + mã phiếu)
- */
 export default function WorkerHistorySessionList({ rawRows = [] }) {
   const sessions = useWorkerBySession(rawRows);
-
-  if (!sessions.length) {
-    return (
-      <View style={{ padding: 24, alignItems: "center" }}>
-        <Text style={{ color: "#666", fontSize: 14 }}>
-          Chưa có dữ liệu giao dịch.
-        </Text>
-      </View>
-    );
-  }
-
   return (
     <ScrollView
-      contentContainerStyle={{ padding: 6, gap: 16 }}
+      contentContainerStyle={{ padding: 8, gap: 8 }}
       showsVerticalScrollIndicator={false}
     >
       {sessions.map((session) => (
         <View
           key={session.key}
           style={{
-            backgroundColor: "#f8f9fa",
             borderRadius: 10,
             padding: 10,
-            borderWidth: 1,
-            borderColor: "#e1e4e8",
+            backgroundColor: "rgba(0,0,0,0.1)",
           }}
         >
           <View
@@ -161,7 +144,7 @@ export default function WorkerHistorySessionList({ rawRows = [] }) {
               style={{
                 fontSize: 16,
                 fontWeight: "700",
-                color: "#137333",
+                color: "#333",
               }}
             >
               Tổng: {session.totalWeight}

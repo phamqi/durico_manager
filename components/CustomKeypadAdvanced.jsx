@@ -143,9 +143,9 @@ export default function CustomKeypadAdvanced({
   const keypadOpacity = useRef(new Animated.Value(1)).current;
 
   const transactionTypes = [
-    { label: "Thu nhập", value: 0 },
-    { label: "Cà phê", value: 1 },
-    { label: "Sầu riêng", value: 2 },
+    { label: "Thu cà", value: 0 },
+    { label: "Bán cà", value: 1 },
+    { label: "Bán sầu", value: 2 },
   ];
 
   const selectedType = useTransactionTypeStore((state) => state.selectedType);
@@ -153,29 +153,19 @@ export default function CustomKeypadAdvanced({
     (state) => state.setSelectedType,
   );
   const keyMode = useColumnStore((state) => state.keyMode ?? "add");
+
+  const shouldAnimateKeypad = useColumnStore(
+    (state) => state.shouldAnimateKeypad,
+  );
+  const setShouldAnimateKeypad = useColumnStore(
+    (state) => state.setShouldAnimateKeypad,
+  );
   const insets = useSafeAreaInsets();
   const hiddenTranslateY = 360 + insets.bottom;
 
   const currentSelectedLabel =
     transactionTypes.find((t) => t.value === selectedType)?.label ||
     "Chọn loại";
-
-  const handleHideKeypad = () => {
-    Animated.parallel([
-      Animated.timing(keypadTranslateY, {
-        toValue: hiddenTranslateY,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      if (finished) {
-        setIsKeyboardVisible(false);
-        onHideKeyboard();
-        keypadTranslateY.setValue(0);
-        keypadOpacity.setValue(1);
-      }
-    });
-  };
 
   const handleOpenTypeModal = () => {
     if (typeBtnRef.current) {
@@ -282,7 +272,49 @@ export default function CustomKeypadAdvanced({
     }
     onKeyPress(keyMode === "multiply" ? "x" : "k");
   };
+  const hasPlayedEnterAnimRef = useRef(false);
+  useEffect(() => {
+    if (!isKeyboardVisible) {
+      hasPlayedEnterAnimRef.current = false;
+      return;
+    }
 
+    if (shouldAnimateKeypad && !hasPlayedEnterAnimRef.current) {
+      hasPlayedEnterAnimRef.current = true;
+      keypadTranslateY.setValue(hiddenTranslateY);
+      const frameId = requestAnimationFrame(() => {
+        Animated.timing(keypadTranslateY, {
+          toValue: 0,
+          duration: 220,
+          useNativeDriver: true,
+        }).start(({ finished }) => {
+          if (finished) {
+            setShouldAnimateKeypad(false);
+          }
+        });
+      });
+      return () => cancelAnimationFrame(frameId);
+    } else {
+      keypadTranslateY.setValue(0);
+    }
+  }, [isKeyboardVisible, shouldAnimateKeypad, keypadTranslateY]);
+
+  const handleHideKeypad = () => {
+    Animated.parallel([
+      Animated.timing(keypadTranslateY, {
+        toValue: hiddenTranslateY,
+        duration: 350,
+        useNativeDriver: true,
+      }),
+    ]).start(({ finished }) => {
+      if (finished) {
+        setIsKeyboardVisible(false);
+        onHideKeyboard();
+        setShouldAnimateKeypad(true);
+      }
+    });
+    console.log("setShouldAnimateKeypad", shouldAnimateKeypad);
+  };
   return (
     <Portal>
       <Animated.View

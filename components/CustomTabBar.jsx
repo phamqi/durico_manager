@@ -1,18 +1,18 @@
 import { router, usePathname } from "expo-router";
-import { PiggyBank } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, TouchableOpacity, View } from "react-native";
 import { Portal } from "react-native-paper";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PRESET_COLORS, PRICE_COLOR } from "../constants";
+import { PRESET_COLORS } from "../constants";
 import { useGlobalState, useWorkerStore } from "../context";
 import { useAnchoredModalReanimated } from "../hooks/useAnchoreModal";
 import AddColorInput from "./AddColorInput";
 import BlurMaskActionIcon from "./BlurMaskActionIcon";
 import ColorPaletteBar from "./ColorPaletteBar";
 import ColorPaletteBarAlwayShow from "./ColorPaletteBarAlwayShow";
+
 export default function CustomTabBar() {
   const pathname = usePathname();
   const isAddOrDetailScreen =
@@ -32,10 +32,7 @@ export default function CustomTabBar() {
   const colorArray = useWorkerStore.getState().colorArray;
   const currentWorker = useWorkerStore((state) => state.currentWorker);
   const setCurrentWorker = useWorkerStore((state) => state.setCurrentWorker);
-
   const [tempColor, setTempColor] = useState(null);
-  const [tempName, setTempName] = useState("");
-  const [isPrice, setIsPrice] = useState(false);
   const childRef = useRef(null);
 
   const getColorName = (hex) => {
@@ -46,21 +43,13 @@ export default function CustomTabBar() {
           id: "none",
           year: "none",
           name: "",
-          color: "none",
+          color: hex,
           total_weightning: 0,
         });
   };
 
   const addColorModal = useAnchoredModalReanimated();
 
-  useEffect(() => {
-    if (colorArray.length > 0 && !tempColor) {
-      setTempColor(colorArray[0].color);
-      setTempName(colorArray[0].name || "");
-    } else {
-      setTempName("");
-    }
-  }, []);
   useEffect(() => {
     if (addColorModal?.visible) {
       addColorModal.close();
@@ -82,9 +71,7 @@ export default function CustomTabBar() {
     >
       {isTabActive && !isAddOrDetailScreen && <ColorPaletteBarAlwayShow />}
       {isAddOrDetailScreen ? (
-        <View style={{ position: "relative" }}>
-          <ColorPaletteBar addColorModal={addColorModal} />
-        </View>
+        <ColorPaletteBar addColorModal={addColorModal} />
       ) : (
         <View style={{ width: 28 }} />
       )}
@@ -99,11 +86,6 @@ export default function CustomTabBar() {
         }}
         style={{ marginLeft: "auto" }}
       >
-        {/* {!isAddOrDetailScreen ? (
-          <SquarePen size={28} />
-        ) : (
-          <SquareCheckBig size={28} />
-        )} */}
         <BlurMaskActionIcon isAddOrDetailScreen={isAddOrDetailScreen} />
       </TouchableOpacity>
       {addColorModal.visible && (
@@ -169,7 +151,6 @@ export default function CustomTabBar() {
                     key={c}
                     onPress={() => {
                       setTempColor(c);
-                      setIsPrice(false);
                       getColorName(c);
                     }}
                   >
@@ -179,41 +160,15 @@ export default function CustomTabBar() {
                         height: 28,
                         borderRadius: 14,
                         backgroundColor: c,
-                        borderWidth: c === tempColor && !isPrice ? 2 : 1,
-                        borderColor:
-                          c === tempColor && !isPrice ? "#000" : "#ccc",
+                        borderWidth: 2,
+                        borderColor: c === tempColor ? "#000" : c,
                       }}
                     />
                   </TouchableOpacity>
                 ))}
-                <TouchableOpacity
-                  onPress={() => {
-                    setIsPrice(true);
-                    setTempName(
-                      amount !== undefined && amount !== null
-                        ? amount.toString()
-                        : "",
-                    );
-                  }}
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 14,
-                    backgroundColor: isPrice
-                      ? PRICE_COLOR.active
-                      : PRICE_COLOR.blur,
-                    borderWidth: isPrice ? 2 : 1,
-                    borderColor: isPrice ? "#000" : "#ccc",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <PiggyBank size={20} color={PRICE_COLOR.icon} />
-                </TouchableOpacity>
               </View>
               <AddColorInput
                 ref={childRef}
-                isPrice={isPrice}
                 currentWorker={currentWorker}
                 amount={amount}
                 onDelete={() => removeWorker(currentWorker.id)}
@@ -234,17 +189,13 @@ export default function CustomTabBar() {
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
-                    if (isPrice) {
-                      createAmountContext(childRef?.current.getValue());
+                    if (currentWorker.name == "") {
+                      addWorker(childRef?.current.getValue(), tempColor, 0);
                     } else {
-                      if (currentWorker.name == "") {
-                        addWorker(childRef?.current.getValue(), tempColor, 0);
-                      } else {
-                        updateWorker(
-                          currentWorker?.id,
-                          childRef?.current.getValue(),
-                        );
-                      }
+                      updateWorker(
+                        currentWorker?.id,
+                        childRef?.current.getValue(),
+                      );
                     }
                   }}
                 >

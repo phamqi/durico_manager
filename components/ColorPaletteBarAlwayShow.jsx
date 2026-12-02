@@ -1,5 +1,5 @@
 import { TouchableOpacity, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useWorkerStore } from "../context";
 
 export default function ColorPaletteBarAlwayShow() {
@@ -14,8 +14,9 @@ export default function ColorPaletteBarAlwayShow() {
       }}
     >
       <Animated.View
-        entering={FadeIn.duration(350)}
+        entering={FadeInDown.duration(350)}
         style={[{ flexDirection: "row", alignItems: "center", gap: 8 }]}
+        exiting={FadeOutDown.duration(350)}
       >
         {colorArray.map((c, i) => (
           <TouchableOpacity

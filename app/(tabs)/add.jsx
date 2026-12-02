@@ -3,7 +3,7 @@ import { useColumnSumStore, useDuricoAlert } from "@/context";
 import { usePathname } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { SlideInRight } from "react-native-reanimated";
 import { useAnchoredModalReanimated } from "../../hooks/useAnchoreModal";
 import { useAddScreenEnterAnimation } from "../../hooks/useAnchoreTab";
 
@@ -52,17 +52,16 @@ export default function AddScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Animated.View
-        style={[
-          {
-            flex: 1,
-            backgroundColor: "#fff",
-            paddingTop: 50,
-            paddingHorizontal: 20,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-          },
-          animatedStyle,
-        ]}
+        key={pathname}
+        entering={SlideInRight.duration(500)}
+        style={{
+          flex: 1,
+          backgroundColor: "#fff",
+          paddingTop: 50,
+          paddingHorizontal: 20,
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
+        }}
       >
         <Text style={{ fontSize: 18, marginBottom: 10 }}>Thêm lịch sử</Text>
         <ScrollView
