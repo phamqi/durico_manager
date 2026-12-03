@@ -63,12 +63,15 @@ export default function ColorPaletteName() {
   return (
     <TouchableOpacity
       onPress={handleNextWorker}
+      hitSlop={{ right: 20, top: 5, bottom: 5 }}
       style={{
         alignSelf: "flex-start",
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         height: canvasHeight,
+        paddingLeft: 8,
+        paddingRight: 10,
       }}
     >
       <View style={{ width: textWidth, height: canvasHeight }}>

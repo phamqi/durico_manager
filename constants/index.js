@@ -1,9 +1,9 @@
 export const PRESET_COLORS = [
-  "#FF3B30",
-  "#FFCC00",
+  "#fa5f56",
+  "#ffd117",
   "#34C759",
-  "#007AFF",
-  "#AF52DE",
+  "#238dff",
+  "#cc67fe",
   "#9E9E9E",
 ];
 export const DEFAULT_WORKER_COLOR = "#9E9E9E";

@@ -189,9 +189,9 @@ export const StateProvider = ({ children }) => {
       console.log("getTransDetails stateContext", error);
     }
   };
-  const getDetailsByWorker = async (types, worker_id) => {
+  const getDetailsByWorker = async (types, worker_id, year) => {
     try {
-      const rows = await getDetailsByTypeAndWorker(types, worker_id);
+      const rows = await getDetailsByTypeAndWorker(types, worker_id, year);
       return rows;
     } catch (error) {
       console.log("getTransByTypes&Worker stateContext", error);

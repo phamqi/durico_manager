@@ -170,12 +170,10 @@ export const getTransactionsDetailsByID = async (transaction_id) => {
   }
 };
 
-export const getDetailsByTypeAndWorker = async (types, worker_id) => {
+export const getDetailsByTypeAndWorker = async (types, worker_id, year) => {
   try {
     const db = getDB();
-    if (!db) {
-      return [];
-    }
+    if (!db) return [];
 
     const rows = await db.getAllAsync(
       `SELECT
@@ -187,15 +185,17 @@ export const getDetailsByTypeAndWorker = async (types, worker_id) => {
       INNER JOIN transactions t
         ON td.transaction_id = t.id
       WHERE t.transaction_types = ?
-        AND td.worker_id = ?;`,
-      [types, worker_id],
+        AND td.worker_id = ?
+        AND strftime('%Y', t.created_at) = ?;`,
+      [types, worker_id, String(year)],
     );
-
+    console.log("getDetailsByTypeAndWorker", types, worker_id, year, rows);
     return rows || [];
   } catch (error) {
     console.log("transactionRepo/getDetailsByTypeAndWorker:", {
       types,
       worker_id,
+      year,
       error,
     });
     return [];

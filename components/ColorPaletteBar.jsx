@@ -101,7 +101,6 @@ export default function ColorPaletteBar({ addColorModal }) {
         flexDirection: "row",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#e4dada",
         borderRadius: 20,
       }}
     >
@@ -127,6 +126,7 @@ export default function ColorPaletteBar({ addColorModal }) {
         >
           <TouchableOpacity
             onPress={togglePalette}
+            hitSlop={{ left: 10, top: 5, bottom: 5, right: 0 }}
             activeOpacity={0.85}
             style={{
               width: 28,

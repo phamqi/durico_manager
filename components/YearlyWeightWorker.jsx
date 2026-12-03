@@ -2,19 +2,19 @@ import { formatShortAmount, numberToWords, useColumnStore } from "@/context";
 import { usePathname } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-    Keyboard,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Keyboard,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import Animated, {
-    Easing,
-    interpolate,
-    LinearTransition,
-    useAnimatedStyle,
-    useSharedValue,
-    withTiming,
+  Easing,
+  interpolate,
+  LinearTransition,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 import CustomKeypadAdvanced from "./CustomKeypadAdvanced";
 
@@ -61,7 +61,8 @@ const parseNumericWeight = (rawWeight) => {
   return Number.isFinite(num) ? num : 0;
 };
 
-export default function YearlyWeighWorker({ totalWeight }) {
+export default function YearlyWeighWorker({ totalWeight, workerColor }) {
+  console.log("priceBgColor", workerColor);
   const isActiveColumn = useColumnStore(
     (state) => state.activeColumnIndex === SUMMARY_COL_ID,
   );
@@ -263,7 +264,7 @@ export default function YearlyWeighWorker({ totalWeight }) {
         borderBottomWidth: 1,
         borderBottomColor: "#e1e4e8",
         paddingHorizontal: 20,
-        paddingVertical: 10,
+        paddingVertical: 8,
       }}
     >
       <View
@@ -273,7 +274,7 @@ export default function YearlyWeighWorker({ totalWeight }) {
           alignItems: "center",
         }}
       >
-        <Text style={{ fontSize: 15, color: "#555", fontWeight: "600" }}>
+        <Text style={{ fontSize: 15, color: "#666", fontWeight: "600" }}>
           Tổng sản lượng năm:
         </Text>
 
@@ -282,7 +283,7 @@ export default function YearlyWeighWorker({ totalWeight }) {
           activeOpacity={0.7}
           hitSlop={{ top: 8, bottom: 8, left: 12, right: 8 }}
         >
-          <Text style={{ fontSize: 18, fontWeight: "bold", color: "#333" }}>
+          <Text style={{ fontSize: 16, fontWeight: "bold", color: "#333" }}>
             {totalWeight}
           </Text>
         </TouchableOpacity>
@@ -300,7 +301,6 @@ export default function YearlyWeighWorker({ totalWeight }) {
       >
         <View
           style={{
-            paddingTop: 10,
             gap: 6,
           }}
         >
@@ -347,22 +347,20 @@ export default function YearlyWeighWorker({ totalWeight }) {
             style={{
               flexDirection: "row",
               justifyContent: "space-between",
-              backgroundColor: "#e6f4ea",
+              backgroundColor: workerColor,
               borderRadius: 8,
               paddingHorizontal: 10,
               paddingVertical: 10,
             }}
           >
             <View style={{ alignItems: "center", flex: 1 }}>
-              <Text
-                style={{ fontSize: 16, fontWeight: "bold", color: "#137333" }}
-              >
+              <Text style={{ fontSize: 16, fontWeight: "bold", color: "#333" }}>
                 {formattedAmount}
               </Text>
               {totalAmount > 0 && (
                 <Text
                   numberOfLines={2}
-                  style={{ fontSize: 11, color: "#137333", fontWeight: "600" }}
+                  style={{ fontSize: 11, color: "#333", fontWeight: "600" }}
                 >
                   {wordsAmount}
                 </Text>
