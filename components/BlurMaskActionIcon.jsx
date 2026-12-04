@@ -29,7 +29,7 @@ export default function BlurMaskActionIcon({ isAddOrDetailScreen, size = 28 }) {
 
   useEffect(() => {
     blurVal.value = 4;
-    blurVal.value = withTiming(0, { duration: 450 });
+    blurVal.value = withTiming(0, { duration: 320 });
   }, [isAddOrDetailScreen]);
 
   const animatedBlur = useDerivedValue(() => blurVal.value);

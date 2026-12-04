@@ -8,7 +8,7 @@ export const PRESET_COLORS = [
 ];
 export const DEFAULT_WORKER_COLOR = "#9E9E9E";
 export const DEFAULT_WORKER = {
-  id: 1,
+  id: 0,
   year: "1975",
   name: "Mặc định",
   color: DEFAULT_WORKER_COLOR,

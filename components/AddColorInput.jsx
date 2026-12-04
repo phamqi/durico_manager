@@ -17,7 +17,7 @@ import { DEFAULT_WORKER, DELETE_PIN } from "../constants";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-const AddColorInput = forwardRef(({ currentWorker, amount, onDelete }, ref) => {
+const AddColorInput = forwardRef(({ currentWorker, onDelete }, ref) => {
   const [tempName, setTempName] = useState("");
   const animValue = useRef(new Animated.Value(0)).current;
 
@@ -57,7 +57,7 @@ const AddColorInput = forwardRef(({ currentWorker, amount, onDelete }, ref) => {
     } else {
       setTempName("");
     }
-  }, [currentWorker, amount]);
+  }, [currentWorker]);
 
   return (
     <View

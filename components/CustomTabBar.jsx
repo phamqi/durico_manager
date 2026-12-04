@@ -24,8 +24,6 @@ export default function CustomTabBar() {
     addWorker,
     updateWorker,
     removeWorker,
-    createAmountContext,
-    amount,
     createTransaction,
     isTabActive,
   } = useGlobalState();
@@ -170,7 +168,6 @@ export default function CustomTabBar() {
               <AddColorInput
                 ref={childRef}
                 currentWorker={currentWorker}
-                amount={amount}
                 onDelete={() => removeWorker(currentWorker.id)}
               />
               <View

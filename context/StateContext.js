@@ -3,10 +3,8 @@ import { ActivityIndicator, View } from "react-native";
 
 import { getRandomColor } from "@/constants";
 import {
-  createAmount,
   createTransactionWithDetails,
   deleteWorker,
-  getAmountByYear,
   getDetailsByTypeAndWorker,
   getTotalWeight,
   getTransactionsByID,
@@ -24,7 +22,6 @@ import { useDuricoAlert } from "./DuricoAlertContext";
 const StateContext = createContext(null);
 
 export const StateProvider = ({ children }) => {
-  const [amount, setAmount] = useState();
   const [loading, setLoading] = useState(true);
   const [isTabActive, setIsTabActive] = useState(false);
   const alert = useDuricoAlert();
@@ -59,8 +56,6 @@ export const StateProvider = ({ children }) => {
       const rows = await getWorkersByYear();
       setColorArray(rows);
       setCurrentWorker(rows[0]);
-      const amount = await getAmountByYear();
-      setAmount(amount);
       setLoading(false);
     })();
   }, []);
@@ -107,28 +102,7 @@ export const StateProvider = ({ children }) => {
       console.log("sateContext.js removeWorker", error);
     }
   };
-  const createAmountContext = async (amount) => {
-    try {
-      const isValidNumber = (value) => /^[1-9][0-9]*$/.test(value);
-      if (!amount || amount.trim() === "") {
-        alert.toast("Vui lòng nhập giá tiền");
-      } else {
-        if (!isValidNumber(amount)) {
-          alert.toast("Là số nguyên dương, khác 0");
-          return;
-        } else {
-          const parseAmount = parseInt(amount, 10);
-          await createAmount(parseAmount);
-          const rows = await getAmountByYear();
-          setAmount(rows);
-          alert.toast("Thêm giá thành công");
-        }
-      }
-    } catch (error) {
-      alert.toast("Xảy ra lỗi, thêm giá thất bại");
-      console.log("sateContext.js addPrice", error);
-    }
-  };
+
   const createTransaction = async () => {
     try {
       const allColumnsData = Object.values(columnDataRef).map((getData) =>
@@ -166,47 +140,85 @@ export const StateProvider = ({ children }) => {
     }
   };
   const getTransactions = async (types) => {
+    if (types === undefined || types === null) {
+      return [];
+    }
     try {
       const rows = await getTransactionsByTypes(types);
-      return rows;
+      return rows ?? [];
     } catch (error) {
       console.log("getTransByTypes stateContext", error);
+      return [];
     }
   };
+
   const getTransactionsID = async (transaction_id) => {
+    if (
+      transaction_id === undefined ||
+      transaction_id === null ||
+      transaction_id === ""
+    ) {
+      return null;
+    }
     try {
       const rows = await getTransactionsByID(transaction_id);
-      return rows;
+      return rows ?? null;
     } catch (error) {
       console.log("getTransDetails stateContext", error);
+      return null;
     }
   };
+
   const getTransactionsDetails = async (transaction_id) => {
+    if (
+      transaction_id === undefined ||
+      transaction_id === null ||
+      transaction_id === ""
+    ) {
+      return [];
+    }
     try {
       const rows = await getTransactionsDetailsByID(transaction_id);
-      return rows;
+      return rows ?? [];
     } catch (error) {
       console.log("getTransDetails stateContext", error);
+      return [];
     }
   };
+
   const getDetailsByWorker = async (types, worker_id, year) => {
+    if (
+      types === undefined ||
+      types === null ||
+      worker_id === undefined ||
+      worker_id === null ||
+      !year
+    ) {
+      return [];
+    }
     try {
       const rows = await getDetailsByTypeAndWorker(types, worker_id, year);
-      return rows;
+      return rows ?? [];
     } catch (error) {
       console.log("getTransByTypes&Worker stateContext", error);
+      return [];
     }
   };
+
   const getTotalWeightByYear = async (
     worker_id,
     year = new Date().getFullYear(),
   ) => {
+    if (worker_id === undefined || worker_id === null || !year) {
+      return null;
+    }
     try {
       const rows = await getTotalWeight(worker_id, year);
       console.log("getTotal stateContext", worker_id, rows);
-      return rows;
+      return rows ?? null;
     } catch (error) {
       console.log("getTotal stateContext", error);
+      return null;
     }
   };
   if (loading) {
@@ -228,8 +240,6 @@ export const StateProvider = ({ children }) => {
         addWorker,
         updateWorker,
         removeWorker,
-        createAmountContext,
-        amount,
         createTransaction,
         getTransactions,
         getTransactionsDetails,

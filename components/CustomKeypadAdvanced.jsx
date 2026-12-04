@@ -272,15 +272,12 @@ export default function CustomKeypadAdvanced({
     }
     onKeyPress(keyMode === "multiply" ? "x" : "k");
   };
-  const hasPlayedEnterAnimRef = useRef(false);
   useEffect(() => {
     if (!isKeyboardVisible) {
-      hasPlayedEnterAnimRef.current = false;
       return;
     }
 
-    if (shouldAnimateKeypad && !hasPlayedEnterAnimRef.current) {
-      hasPlayedEnterAnimRef.current = true;
+    if (shouldAnimateKeypad) {
       keypadTranslateY.setValue(hiddenTranslateY);
       const frameId = requestAnimationFrame(() => {
         Animated.timing(keypadTranslateY, {

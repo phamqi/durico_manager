@@ -61,6 +61,7 @@ export default function CoffeeHarvest({ scrollY }) {
 
   const radiusAnim = useSharedValue(0);
   const workerColor = currentWorker?.color || DEFAULT_WORKER_COLOR;
+  const workerID = currentWorker?.id;
   const lightColor = toRgba(workerColor, 0.2);
   const midColor = toRgba(workerColor, 0.5);
   const darkColor = toRgba(workerColor, 0.78);
@@ -75,7 +76,7 @@ export default function CoffeeHarvest({ scrollY }) {
       duration: 1000,
       easing: Easing.out(Easing.cubic),
     });
-  }, [loading, currentWorker?.id]);
+  }, [loading, workerID]);
 
   useFocusEffect(
     useCallback(() => {
@@ -83,12 +84,8 @@ export default function CoffeeHarvest({ scrollY }) {
       setLoading(true);
 
       (async () => {
-        const rows = await getDetailsByWorker(
-          0,
-          currentWorker.id,
-          selectedYear,
-        );
-        const total = await getTotalWeightByYear(currentWorker.id);
+        const rows = await getDetailsByWorker(0, workerID, selectedYear);
+        const total = await getTotalWeightByYear(workerID);
         if (isMounted) {
           setTransactionsArray(Array.isArray(rows) ? rows : []);
           setTotalWeight(total);
@@ -98,20 +95,20 @@ export default function CoffeeHarvest({ scrollY }) {
       return () => {
         isMounted = false;
       };
-    }, [currentWorker.id, selectedYear]),
+    }, [workerID, selectedYear]),
   );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      const rows = await getDetailsByWorker(0, currentWorker.id);
+      const rows = await getDetailsByWorker(0, workerID, selectedYear);
       setTransactionsArray(Array.isArray(rows) ? rows : []);
     } catch (error) {
       console.error("Failed to refresh transactions:", error);
     } finally {
       setRefreshing(false);
     }
-  }, [currentWorker.id]);
+  }, [workerID]);
   console.log("workerColor Harvest Pager", workerColor);
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {

@@ -1,4 +1,3 @@
-export { createAmount, getAmountByYear } from "./amountRepo";
 export { db, initDB } from "./database";
 export {
     createTransactionWithDetails,
@@ -8,7 +7,9 @@ export {
     getTransactionsDetailsByID
 } from "./transactions";
 export {
-    deleteWorker, getTotalWeight, getWorkersByYear,
+    deleteWorker,
+    getTotalWeight,
+    getWorkersByYear,
     insertWorker,
     updateWorkerName
 } from "./workerRepo";

@@ -2,7 +2,7 @@ import { getDB } from "./database";
 
 export const insertWorker = async (name, color, totalWeightning) => {
   try {
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       throw new Error("DB not ready");
     }
@@ -29,7 +29,7 @@ export const insertWorker = async (name, color, totalWeightning) => {
 
 export const getWorkersByYear = async () => {
   try {
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       return [];
     }
@@ -57,7 +57,7 @@ export const updateWorkerName = async (id, name) => {
       return false;
     }
 
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       return false;
     }
@@ -85,7 +85,7 @@ export const deleteWorker = async (id) => {
       return false;
     }
 
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       return false;
     }
@@ -114,7 +114,7 @@ export const getTotalWeight = async (id, year) => {
       return 0;
     }
 
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       return 0;
     }

@@ -8,14 +8,14 @@ export const createTransactionWithDetails = async (
   randomValue,
 ) => {
   try {
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       throw new Error("DB not ready");
     }
 
     await db.withTransactionAsync(async () => {
       const results = await db.runAsync(
-        `INSERT INTO transactions (is_hidden, created_at, total_summary, transaction_types, background_color) 
+        `INSERT INTO transactions (is_settle, created_at, total_summary, transaction_types, background_color) 
          VALUES (0, CURRENT_TIMESTAMP, ?, ?, ?);`,
         [
           Number(totalSummary) || 0,
@@ -67,7 +67,7 @@ export const createTransactionWithDetails = async (
 
 export const toggleTransactionHidden = async (transactionId, isHidden) => {
   try {
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       throw new Error("DB not ready");
     }
@@ -87,7 +87,7 @@ export const toggleTransactionHidden = async (transactionId, isHidden) => {
 
 export const getTransactionsByTypes = async (types) => {
   try {
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       return [];
     }
@@ -116,7 +116,7 @@ export const getTransactionsByID = async (transaction_id) => {
       return null;
     }
 
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       return null;
     }
@@ -148,7 +148,7 @@ export const getTransactionsDetailsByID = async (transaction_id) => {
       return [];
     }
 
-    const db = getDB();
+    const db = await getDB();
     if (!db) {
       return [];
     }
@@ -172,14 +172,14 @@ export const getTransactionsDetailsByID = async (transaction_id) => {
 
 export const getDetailsByTypeAndWorker = async (types, worker_id, year) => {
   try {
-    const db = getDB();
+    const db = await getDB();
     if (!db) return [];
 
     const rows = await db.getAllAsync(
       `SELECT
         td.*,
         t.transaction_types,
-        t.is_hidden,
+        t.is_settle,
         t.created_at AS transaction_created_at
       FROM transaction_details td
       INNER JOIN transactions t

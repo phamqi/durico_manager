@@ -9,6 +9,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CoffeeHarvest from "./CoffeeHarvest";
 import CoffeeTransaction from "./CoffeeTransaction";
 import DurianTransaction from "./DurianTransaction";
@@ -23,8 +24,8 @@ const TABS = [
 
 function IndicatorBar({ isActive }) {
   const animatedStyle = useAnimatedStyle(() => ({
-    width: withSpring(isActive ? 24 : 8, { damping: 15, stiffness: 150 }),
-    backgroundColor: isActive ? "#059669" : "#D1D5DB",
+    width: withSpring(isActive ? 24 : 8, { damping: 15, stiffness: 100 }),
+    backgroundColor: isActive ? "#333" : "#D1D5DB",
   }));
   return (
     <Animated.View style={[{ height: 4, borderRadius: 2 }, animatedStyle]} />
@@ -55,8 +56,8 @@ export default function TransactionPager() {
     );
     const paddingTop = interpolate(
       currentScrollY.value,
-      [0, 60],
-      [40, 30],
+      [0, 10],
+      [10, 1],
       Extrapolation.CLAMP,
     );
     return { fontSize, paddingTop };
@@ -76,9 +77,15 @@ export default function TransactionPager() {
     },
     [setIsTabActive],
   );
-
+  const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: TABS[activeTab].bgColor,
+        paddingTop: insets.top,
+      }}
+    >
       <View
         style={{
           paddingVertical: 12,
@@ -115,22 +122,22 @@ export default function TransactionPager() {
         initialPage={0}
         onPageSelected={handlePageSelected}
       >
-        <View key="0" style={{ flex: 1 }}>
+        <View key="0" style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
           {visitedTabs.has(0) && (
             <CoffeeHarvest isActive={activeTab === 0} scrollY={scrollY0} />
           )}
         </View>
-        <View key="1" style={{ flex: 1 }}>
+        <View key="1" style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
           {visitedTabs.has(1) && (
             <CoffeeTransaction isActive={activeTab === 1} scrollY={scrollY1} />
           )}
         </View>
-        <View key="2" style={{ flex: 1 }}>
+        <View key="2" style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
           {visitedTabs.has(2) && (
             <DurianTransaction isActive={activeTab === 2} scrollY={scrollY2} />
           )}
         </View>
-        <View key="3" style={{ flex: 1 }}>
+        <View key="3" style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
           {visitedTabs.has(3) && (
             <HarvestPager isActive={activeTab === 3} scrollY={scrollY3} />
           )}
