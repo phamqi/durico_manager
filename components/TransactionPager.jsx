@@ -56,8 +56,8 @@ export default function TransactionPager() {
     );
     const paddingTop = interpolate(
       currentScrollY.value,
-      [0, 10],
-      [10, 1],
+      [0, 60],
+      [8, 1],
       Extrapolation.CLAMP,
     );
     return { fontSize, paddingTop };

@@ -1,17 +1,20 @@
 import { ColumnCard, ColumnSumCard } from "@/components";
 import { useColumnSumStore, useDuricoAlert } from "@/context";
-import { usePathname } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
+import { ArrowLeft } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
-import Animated, { SlideInRight } from "react-native-reanimated";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAnchoredModalReanimated } from "../../hooks/useAnchoreModal";
 import { useAddScreenEnterAnimation } from "../../hooks/useAnchoreTab";
 
 export default function AddScreen() {
   const alert = useDuricoAlert();
   const typeModal = useAnchoredModalReanimated();
-  const animatedStyle = useAddScreenEnterAnimation();
+  const { animatedStyle, handleBack } = useAddScreenEnterAnimation();
   const pathname = usePathname();
+  const router = useRouter();
   const resetAllSums = useColumnSumStore((state) => state.resetAllSums);
   const [ArrayColumn, setArrayColumn] = useState([{ id: Date.now() }]);
   const [gridWidth, setGridWidth] = useState(0);
@@ -46,68 +49,103 @@ export default function AddScreen() {
     },
     [resetAllSums],
   );
-
+  const insets = useSafeAreaInsets();
   console.log("addScreen rerender");
 
   return (
-    <View style={{ flex: 1 }}>
-      <Animated.View
-        key={pathname}
-        entering={SlideInRight.duration(500)}
-        style={{
+    <Animated.View
+      style={[
+        {
           flex: 1,
           backgroundColor: "#fff",
-          paddingTop: 50,
+          paddingTop: 30 + insets.top,
           paddingHorizontal: 20,
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
+        },
+      ]}
+    >
+      <View
+        style={{
+          width: "100%",
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          height: 52,
+          paddingHorizontal: 8,
+          backgroundColor: "transparent",
         }}
       >
-        <Text style={{ fontSize: 18, marginBottom: 10 }}>Thêm lịch sử</Text>
-        <ScrollView
+        <View
           style={{
-            flex: 1,
-            backgroundColor: "#f8f9fa",
-            padding: 10,
-            paddingTop: 20,
-            borderRadius: 8,
+            width: "100%",
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            backgroundColor: "#DFE3E6",
+            borderRadius: 12,
+            height: 52,
           }}
-          contentContainerStyle={{ paddingBottom: 320 }}
-          showsVerticalScrollIndicator={false}
         >
-          <View
-            onLayout={(e) => {
-              const w = e.nativeEvent.layout.width;
-              if (w > 0 && w !== gridWidth) {
-                setGridWidth(w);
+          <TouchableOpacity
+            onPress={() => {
+              try {
+                router.back();
+              } catch {
+                router.replace("/(tabs)");
               }
             }}
+            hitSlop={10}
             style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              justifyContent: "space-between",
+              padding: 10,
             }}
           >
-            {ArrayColumn &&
-              ArrayColumn.length > 0 &&
-              ArrayColumn.map((item, colIdx) => (
-                <ColumnCard
-                  key={item.id}
-                  colId={item.id}
-                  colIdx={colIdx}
-                  handleAddColumn={handleAddColumn}
-                  handleResetColumn={handleResetColumn}
-                  onRemoveColumn={handleRemoveColumn}
-                />
-              ))}
-            <ColumnSumCard
-              handleAddColumn={handleAddColumn}
-              handleResetColumn={handleResetColumn}
-              rowWidth={gridWidth}
-            />
-          </View>
-        </ScrollView>
-      </Animated.View>
-    </View>
+            <ArrowLeft />
+          </TouchableOpacity>
+          <Text style={{ fontSize: 18, padding: 10 }}>Thêm lịch sử</Text>
+        </View>
+      </View>
+
+      <ScrollView
+        style={{
+          flex: 1,
+          backgroundColor: "#FFF",
+          padding: 8,
+          paddingTop: 20,
+        }}
+        contentContainerStyle={{ paddingBottom: 320 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          onLayout={(e) => {
+            const w = e.nativeEvent.layout.width;
+            if (w > 0 && w !== gridWidth) {
+              setGridWidth(w);
+            }
+          }}
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+          }}
+        >
+          {ArrayColumn &&
+            ArrayColumn.length > 0 &&
+            ArrayColumn.map((item, colIdx) => (
+              <ColumnCard
+                key={item.id}
+                colId={item.id}
+                colIdx={colIdx}
+                handleAddColumn={handleAddColumn}
+                handleResetColumn={handleResetColumn}
+                onRemoveColumn={handleRemoveColumn}
+              />
+            ))}
+          <ColumnSumCard
+            handleAddColumn={handleAddColumn}
+            handleResetColumn={handleResetColumn}
+            rowWidth={gridWidth}
+          />
+        </View>
+      </ScrollView>
+    </Animated.View>
   );
 }

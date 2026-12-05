@@ -4,6 +4,8 @@ import { getDB } from "./database";
 export const createTransactionWithDetails = async (
   details,
   totalSummary,
+  price,
+  tare,
   selectedType,
   randomValue,
 ) => {
@@ -15,10 +17,12 @@ export const createTransactionWithDetails = async (
 
     await db.withTransactionAsync(async () => {
       const results = await db.runAsync(
-        `INSERT INTO transactions (is_settle, created_at, total_summary, transaction_types, background_color) 
-         VALUES (0, CURRENT_TIMESTAMP, ?, ?, ?);`,
+        `INSERT INTO transactions (is_settle, created_at, total_summary, price , tare , transaction_types, background_color) 
+         VALUES (0, CURRENT_TIMESTAMP, ?, ?, ?, ?, ?);`,
         [
           Number(totalSummary) || 0,
+          Number(price) || 0,
+          Number(tare) || 0,
           Number(selectedType) || 0,
           Number(randomValue) || 0,
         ],

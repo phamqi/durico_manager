@@ -310,7 +310,6 @@ export default function CustomKeypadAdvanced({
         setShouldAnimateKeypad(true);
       }
     });
-    console.log("setShouldAnimateKeypad", shouldAnimateKeypad);
   };
   return (
     <Portal>
@@ -329,8 +328,8 @@ export default function CustomKeypadAdvanced({
         <View
           style={{
             backgroundColor: "#DFE3E6",
-            borderTopLeftRadius: 15,
-            borderTopRightRadius: 15,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
             overflow: "hidden",
             height: 270,
           }}
@@ -587,7 +586,7 @@ export default function CustomKeypadAdvanced({
                     top: typeBtnLayout.y,
                     left: typeBtnLayout.x + typeBtnLayout.width - 180,
                     width: 180,
-                    backgroundColor: "rgba(255, 255, 255, 0.8)",
+                    backgroundColor: "rgba(255, 255, 255, 0.85)",
                     borderRadius: 12,
                     padding: 10,
                     transform: [

@@ -2,7 +2,7 @@ import { CustomKeypadAdvanced } from "@/components";
 import { DEFAULT_WORKER_COLOR } from "@/constants";
 import {
   normalizeColumnData,
-  useColumnStore,
+  useColumnDetailStore,
   useColumnSumStore,
   useWorkerStore,
 } from "@/context";
@@ -22,17 +22,20 @@ const ColumnCardDetail = ({
   dataColumn,
 }) => {
   const colorArray = useWorkerStore.getState().colorArray;
-
-  const isActiveColumn = useColumnStore(
-    (state) => state.activeColumnIndex === colIdx,
-  );
-  const setColumnSum = useColumnSumStore((state) => state.setColumnSum);
-  const resetColumnSum = useColumnSumStore((state) => state.resetColumnSum);
-
-  const setActiveColumn = useColumnStore((state) => state.setActiveColumn);
-
   const currentWorker = useWorkerStore((state) => state.currentWorker);
   const setCurrentWorker = useWorkerStore((state) => state.setCurrentWorker);
+
+  const isActiveColumn = useColumnDetailStore(
+    (state) => state.activeColumnIndex === colIdx,
+  );
+
+  const setColumnSum = useColumnDetailStore((state) => state.setColumnSum);
+  const resetColumnSum = useColumnSumStore((state) => state.resetColumnSum);
+
+  const setActiveColumn = useColumnDetailStore(
+    (state) => state.setActiveColumn,
+  );
+
   const createEmptyInputs = (count = 5) =>
     Array.from({ length: count }, () => ({
       weight: "",
@@ -219,11 +222,6 @@ const ColumnCardDetail = ({
           padding: 12,
           borderWidth: 1,
           borderColor: "#e1e4e8",
-          elevation: 2,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 1 },
-          shadowOpacity: 0.1,
-          shadowRadius: 2,
           marginBottom: 10,
         }}
       >

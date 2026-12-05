@@ -23,7 +23,7 @@ import Animated, {
   LinearTransition,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
+  withTiming
 } from "react-native-reanimated";
 
 const MENU_CLOSED_WIDTH = 28;
@@ -309,11 +309,6 @@ const ColumnCard = ({
             padding: 9,
             borderWidth: 1,
             borderColor: "#e1e4e8",
-            elevation: 2,
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: 0.1,
-            shadowRadius: 2,
             overflow: "hidden",
           }}
         >
@@ -350,7 +345,6 @@ const ColumnCard = ({
                   overflow: "hidden",
                   paddingHorizontal: 4,
                 },
-                containerAnimStyle,
               ]}
             >
               <Animated.View

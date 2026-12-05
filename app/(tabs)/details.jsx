@@ -47,7 +47,6 @@ export default function DetailsScreen() {
           }),
         );
         setArrayColumn(formattedColumns);
-        console.log("formattedColumns", formattedColumns);
         console.log("TransactionData", transactionData);
       } catch (error) {
         console.error("Lỗi khi tải chi tiết transaction:", error);
@@ -79,7 +78,6 @@ export default function DetailsScreen() {
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
           },
-          animatedStyle,
         ]}
       >
         <Text style={{ fontSize: 18, marginBottom: 10, fontWeight: "bold" }}>

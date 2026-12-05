@@ -16,7 +16,11 @@ import {
   updateWorkerName,
 } from "../database";
 import { columnDataRef } from "./ColumnDataRef";
-import { useTransactionTypeStore, useWorkerStore } from "./ColumnStore";
+import {
+  useColumnSumStore,
+  useTransactionTypeStore,
+  useWorkerStore,
+} from "./ColumnStore";
 import { useDuricoAlert } from "./DuricoAlertContext";
 
 const StateContext = createContext(null);
@@ -109,6 +113,7 @@ export const StateProvider = ({ children }) => {
         getData(),
       );
       const selectedType = useTransactionTypeStore.getState().selectedType;
+      const { tare, price } = useColumnSumStore.getState().formSum;
       const grandTotal = allColumnsData.reduce(
         (acc, col) => acc + Number(col.result || 0),
         0,
@@ -122,6 +127,8 @@ export const StateProvider = ({ children }) => {
           await createTransactionWithDetails(
             allColumnsData,
             grandTotal,
+            price,
+            tare,
             selectedType,
             randomValue,
           );
@@ -162,9 +169,10 @@ export const StateProvider = ({ children }) => {
     }
     try {
       const rows = await getTransactionsByID(transaction_id);
+      console.log(rows);
       return rows ?? null;
     } catch (error) {
-      console.log("getTransDetails stateContext", error);
+      console.log("getTransID stateContext", error);
       return null;
     }
   };

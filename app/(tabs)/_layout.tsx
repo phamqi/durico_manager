@@ -8,12 +8,16 @@ export default function RootLayout() {
         name="index"
         options={{ headerShown: false, title: "Home" }}
       />
-      <Tabs.Screen name="add" options={{ headerShown: false, title: "Add" }} />
+      <Tabs.Screen
+        name="add"
+        options={{ headerShown: false, title: "Add", animation: "shift" }}
+      />
       <Tabs.Screen
         name="details"
         options={{
           headerShown: false,
           title: "Details",
+          animation: "shift",
         }}
       />
     </Tabs>

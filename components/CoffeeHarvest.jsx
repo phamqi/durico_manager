@@ -76,7 +76,7 @@ export default function CoffeeHarvest({ isActive = true, scrollY }) {
     },
   });
 
-  console.log("TABS 1 rerender");
+  console.log("TABS Coffee harvest rerender");
 
   return (
     <View style={{ flex: 1, paddingTop: 10 }}>

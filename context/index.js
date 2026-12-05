@@ -1,7 +1,6 @@
 export { columnDataRef, normalizeColumnData } from "./ColumnDataRef";
 export {
-    useColumnStore,
-    useColumnSumStore,
+    useColumnDetailStore, useColumnStore, useColumnSumStore,
     useTransactionTypeStore,
     useWorkerStore
 } from "./ColumnStore";
